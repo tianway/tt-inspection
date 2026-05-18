@@ -1,0 +1,165 @@
+<view class="container page-shell visit-page">
+    <view class="card visit-hero panel-glow">
+    <view class="page-title">巡店</view>
+    <view class="page-subtitle">
+      选择门店后提交现场照片、定位和备注。
+    </view>
+    <view class="task-flow">
+      <view class="task-step task-step-active">1 选门店</view>
+      <view class="task-step {{store ? 'task-step-current' : ''}}">2 拍照片</view>
+      <view class="task-step">3 写备注</view>
+      <view class="task-step">4 提交</view>
+    </view>
+  </view>
+
+  <view class="card target-card">
+    <view class="target-head">
+      <view>
+        <view class="section-title">{{store ? '巡店门店' : '选择门店'}}</view>
+        <view class="section-desc">{{store ? store.address : '直接进入巡店时，需要先选择本次要巡的门店。'}}</view>
+      </view>
+    </view>
+
+    <view class="store-picker-list">
+      <view
+        wx:for="{{stores}}"
+        wx:key="id"
+        class="store-picker-item {{item.selected ? 'store-picker-item-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="handleSelectStore"
+      >
+        <view class="store-picker-name">{{item.name}}</view>
+        <view class="store-picker-meta">{{item.address}}</view>
+        <view wx:if="{{item.selected}}" class="store-picker-detail">
+          <view>联系人：{{item.contactName}} ｜ 电话：{{item.contactPhone}}</view>
+          <view>上次巡店：{{item.lastVisitAt}}</view>
+          <view>当前规则：至少上传 {{rules.minPhotoCount}} 张巡店照片</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{store}}" class="card visit-form-card">
+    <view class="form-section form-section-first">
+      <view class="section-title">现场照片</view>
+      <view class="section-desc">按照片类型拍照或从相册上传，至少补齐规则要求的数量。</view>
+      <view class="photo-rule-box">当前至少需要 {{rules.minPhotoCount}} 张照片，门头和陈列区为必拍重点。</view>
+      <view class="photo-grid">
+        <view
+          wx:for="{{photoSlots}}"
+          wx:key="*this"
+          class="photo-slot"
+          data-label="{{item}}"
+          bindtap="handleTogglePhoto"
+        >
+          <view class="photo-slot-title">{{item}}</view>
+          <view class="photo-slot-action">拍照或从相册上传</view>
+        </view>
+      </view>
+      <view class="uploaded-list">
+        <view wx:for="{{selectedPhotos}}" wx:key="index" class="uploaded-photo" data-index="{{index}}" catchtap="handlePreviewSelectedPhoto">
+          <image class="uploaded-photo-image" src="{{item.url || item.tempFilePath}}" mode="aspectFill" />
+          <view class="uploaded-photo-info">
+            <view class="uploaded-photo-label">{{item.label}}</view>
+            <view class="uploaded-photo-remove" data-index="{{index}}" catchtap="handleRemovePhoto">移除</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-section">
+      <view class="section-title">现场定位</view>
+      <view class="section-desc">先获取当前位置，可拖动地图微调巡店地点。</view>
+      <view class="location-box">
+        <view class="location-text">{{location.locationText}}</view>
+        <view wx:if="{{location.latitude && location.longitude}}" class="location-meta">
+          系统定位精度约 {{location.accuracy || 0}} 米
+        </view>
+        <button class="secondary-button small-button" bindtap="handleUseCurrentLocation">
+          {{location.latitude && location.longitude ? '重新定位' : '获取定位'}}
+        </button>
+      </view>
+      <view wx:if="{{location.latitude && location.longitude}}" class="location-map-card">
+        <map
+          id="visitLocationMap"
+          class="location-map"
+          latitude="{{location.latitude}}"
+          longitude="{{location.longitude}}"
+          scale="16"
+          show-location
+          bindregionchange="handleLocationMapChange"
+        >
+          <cover-view class="location-center-pin">
+            <cover-view class="location-center-pin-label">巡店现场</cover-view>
+            <cover-view class="location-center-pin-dot"></cover-view>
+            <cover-view class="location-center-pin-tip"></cover-view>
+          </cover-view>
+        </map>
+      </view>
+    </view>
+
+    <view class="form-section">
+      <view class="section-title">备注</view>
+      <view class="section-desc">可记录补货、陈列调整、老板反馈等现场情况。</view>
+      <textarea
+        class="remark-input"
+        value="{{remark}}"
+        placeholder="例如：补货 10 包，门头陈列已恢复"
+        bindinput="handleRemarkInput"
+      />
+    </view>
+
+    <view class="submit-dock">
+      <view class="submit-copy">
+        <view class="submit-label">已选择 {{selectedPhotos.length}} 张照片</view>
+        <view class="submit-hint">完成照片、定位和备注后，提交本次巡店记录。</view>
+      </view>
+      <button class="primary-button submit-button" loading="{{submitting}}" disabled="{{submitting}}" bindtap="handleSubmit">
+        {{submitting ? '提交中...' : '提交巡店记录'}}
+      </button>
+    </view>
+  </view>
+
+  <view class="bottom-safe-space"></view>
+
+  <view wx:if="{{previewVisible}}" class="photo-preview-layer" catchtap="handleClosePreview">
+    <view class="photo-preview-count">{{previewIndex + 1}} / {{previewUrls.length}}</view>
+    <swiper
+      class="photo-preview-swiper"
+      current="{{previewIndex}}"
+      circular
+      bindchange="handlePreviewChange"
+      catchtap="handlePreviewNoop"
+    >
+      <swiper-item wx:for="{{previewUrls}}" wx:key="*this" class="photo-preview-item">
+        <image class="photo-preview-image" src="{{item}}" mode="aspectFit" />
+      </swiper-item>
+    </swiper>
+    <view class="photo-preview-close" catchtap="handleClosePreview">关闭</view>
+  </view>
+
+  <view class="page-bottom-dock">
+    <view class="page-bottom-bar">
+      <view class="bottom-tab" bindtap="handleGoHome">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/home.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">首页</view>
+      </view>
+      <view class="bottom-tab" bindtap="handleOpenStoreList">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/store-list.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">门店</view>
+      </view>
+      <view class="bottom-tab bottom-tab-center bottom-tab-active">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/visit-record.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">巡店</view>
+      </view>
+      <view class="bottom-tab" bindtap="handleOpenMap">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/store-map.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">地图</view>
+      </view>
+      <view class="bottom-tab" bindtap="handleCreateStore">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/store-create.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">开店</view>
+      </view>
+    </view>
+  </view>
+</view>

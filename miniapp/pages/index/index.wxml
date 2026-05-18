@@ -1,0 +1,126 @@
+<view class="container page-shell home-page">
+  <view class="hero card panel-glow">
+    <view class="hero-header">
+      <view class="hero-user">
+        <view class="hero-avatar">{{heroAvatar}}</view>
+        <view class="hero-copy-group">
+          <view class="hero-greeting">早上好，{{heroGreetingName}}</view>
+          <view class="hero-role-line">{{heroRoleLabel}} · 工作台</view>
+          <view class="hero-date-line">{{todayLabel}}</view>
+        </view>
+      </view>
+      <button class="hero-logout-button" bindtap="handleLogout">退出</button>
+    </view>
+
+    <view class="hero-overview">
+      <view class="hero-overview-head">
+        <view>
+          <view class="hero-overview-label">{{brandName}}</view>
+          <view class="hero-overview-title">{{rhythmTitle}}</view>
+        </view>
+        <view class="hero-overview-tag">{{boardBadgeText}}</view>
+      </view>
+
+      <view class="hero-overview-grid">
+        <view class="hero-overview-item">
+          <view class="hero-overview-value">{{summary.overdueCount}}</view>
+          <view class="hero-overview-name">超期未巡</view>
+        </view>
+        <view class="hero-overview-item">
+          <view class="hero-overview-value">{{summary.totalStores}}</view>
+          <view class="hero-overview-name">名下门店</view>
+        </view>
+      </view>
+
+    </view>
+  </view>
+
+  <view class="task-notice card">
+    <view class="task-notice-head">
+      <view class="task-notice-title">{{taskNoticeTitle}}</view>
+      <view class="task-notice-link" data-url="/pages/store-list/store-list" bindtap="handleEntryTap">查看全部</view>
+    </view>
+
+    <view wx:if="{{taskStore}}" class="task-card" data-url="/pages/visit-create/visit-create?storeId={{taskStore.id}}" bindtap="handleEntryTap">
+      <view class="task-card-main">
+        <view class="task-card-status">超 {{taskStore.patrolDays}} 天未巡</view>
+        <view class="task-card-title">{{taskStore.name}}</view>
+        <view class="task-card-desc">{{taskStore.address}}</view>
+        <view class="task-card-meta">上次巡店：{{taskStore.lastVisitAt}}</view>
+      </view>
+      <button class="primary-button task-card-button" data-url="/pages/visit-create/visit-create?storeId={{taskStore.id}}" catchtap="handleEntryTap">去巡店</button>
+    </view>
+
+    <view wx:else class="task-card task-card-empty" data-url="/pages/store-list/store-list" bindtap="handleEntryTap">
+      <view class="task-card-main">
+        <view class="task-card-status">状态正常</view>
+        <view class="task-card-title">暂无超期未巡门店</view>
+        <view class="task-card-desc">可继续查看门店列表，或录入新门店。</view>
+      </view>
+      <view class="task-notice-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="center-panel card">
+    <view class="quick-nav-head">
+      <view class="quick-nav-head-title">快捷处理</view>
+    </view>
+    <view class="quick-nav-grid">
+      <view
+        wx:for="{{entries}}"
+        wx:key="title"
+        class="quick-nav-card"
+        data-url="{{item.url}}"
+        bindtap="handleEntryTap"
+      >
+        <view class="quick-nav-top">
+          <view class="quick-nav-icon">
+            <image class="quick-nav-icon-image" src="{{item.icon}}" mode="aspectFit" />
+          </view>
+          <view class="quick-nav-copy">
+            <view class="quick-nav-title">{{item.title}}</view>
+            <view class="quick-nav-subtitle">{{item.desc}}</view>
+          </view>
+        </view>
+        <view class="quick-nav-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-safe-space"></view>
+
+  <view class="home-bottom-dock">
+    <view class="home-bottom-bar">
+      <view class="bottom-tab bottom-tab-active">
+        <view class="bottom-tab-icon">
+          <image class="bottom-tab-icon-image" src="/assets/icons/home.svg" mode="aspectFit" />
+        </view>
+        <view class="bottom-tab-text">首页</view>
+      </view>
+      <view class="bottom-tab" data-url="/pages/store-list/store-list" bindtap="handleEntryTap">
+        <view class="bottom-tab-icon">
+          <image class="bottom-tab-icon-image" src="/assets/icons/store-list.svg" mode="aspectFit" />
+        </view>
+        <view class="bottom-tab-text">门店</view>
+      </view>
+      <view class="bottom-tab bottom-tab-center" data-url="/pages/visit-create/visit-create" bindtap="handleEntryTap">
+        <view class="bottom-tab-icon">
+          <image class="bottom-tab-icon-image" src="/assets/icons/visit-record.svg" mode="aspectFit" />
+        </view>
+        <view class="bottom-tab-text">巡店</view>
+      </view>
+      <view class="bottom-tab" data-url="/pages/map/map" bindtap="handleEntryTap">
+        <view class="bottom-tab-icon">
+          <image class="bottom-tab-icon-image" src="/assets/icons/store-map.svg" mode="aspectFit" />
+        </view>
+        <view class="bottom-tab-text">地图</view>
+      </view>
+      <view class="bottom-tab" data-url="/pages/store-create/store-create" bindtap="handleEntryTap">
+        <view class="bottom-tab-icon">
+          <image class="bottom-tab-icon-image" src="/assets/icons/store-create.svg" mode="aspectFit" />
+        </view>
+        <view class="bottom-tab-text">开店</view>
+      </view>
+    </view>
+  </view>
+</view>

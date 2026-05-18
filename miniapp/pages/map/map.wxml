@@ -1,0 +1,88 @@
+<view class="container page-shell map-page">
+  <view class="card map-hero panel-glow">
+    <view class="page-title">地图</view>
+    <view class="page-subtitle">
+      查看名下门店位置。
+    </view>
+  </view>
+
+  <view class="map-wrapper card">
+    <map
+      class="map-canvas"
+      latitude="{{latitude}}"
+      longitude="{{longitude}}"
+      scale="{{scale}}"
+      markers="{{markers}}"
+      bindmarkertap="handleMarkerTap"
+      show-location
+    ></map>
+    <view class="locate-button" bindtap="handleLocateMe">
+      <image class="locate-icon" src="/assets/icons/locate.svg" mode="aspectFit" />
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="card active-store-card">
+    <view class="section-title">正在加载地图点位</view>
+    <view class="section-desc">正在读取地图门店数据。</view>
+  </view>
+
+  <view wx:if="{{activeStore}}" class="card active-store-card">
+    <view class="active-store-body">
+      <view class="store-top">
+        <view class="store-name">{{activeStore.name}}</view>
+        <view class="status-pill {{activeStore.patrolDays >= 7 ? 'status-pill-warn' : ''}}">{{activeStore.statusText}}</view>
+      </view>
+      <view class="store-meta">地址：{{activeStore.address}}</view>
+      <view class="store-meta">负责人：{{activeStore.ownerName}} ｜ 上次巡店：{{activeStore.lastVisitAt}} ｜ 已过 {{activeStore.patrolDays}} 天</view>
+      <view class="store-panel-actions">
+        <view class="store-panel-link store-panel-primary" bindtap="handleOpenVisit">去巡店</view>
+        <view class="store-panel-link" bindtap="handleOpenDetail">查看详情</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card store-list-panel">
+    <view class="section-title">门店列表</view>
+    <view
+      wx:for="{{stores}}"
+      wx:key="id"
+      class="store-item {{activeStoreId === item.id ? 'store-item-active' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="handleStoreTap"
+    >
+      <view class="store-top">
+        <view class="store-name">{{item.name}}</view>
+        <view class="status-pill {{item.patrolDays >= 7 ? 'status-pill-warn' : ''}}">{{item.statusText}}</view>
+      </view>
+      <view class="store-meta">{{item.address}}</view>
+      <view class="store-meta">负责人：{{item.ownerName}} ｜ 上次巡店：{{item.lastVisitAt}}</view>
+    </view>
+  </view>
+
+  <view class="bottom-safe-space"></view>
+
+  <view class="page-bottom-dock">
+    <view class="page-bottom-bar">
+      <view class="bottom-tab" bindtap="handleGoHome">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/home.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">首页</view>
+      </view>
+      <view class="bottom-tab" bindtap="handleOpenStoreList">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/store-list.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">门店</view>
+      </view>
+      <view class="bottom-tab bottom-tab-center" bindtap="handleOpenVisit">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/visit-record.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">巡店</view>
+      </view>
+      <view class="bottom-tab bottom-tab-active">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/store-map.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">地图</view>
+      </view>
+      <view class="bottom-tab" bindtap="handleOpenCreateStore">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/store-create.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">开店</view>
+      </view>
+    </view>
+  </view>
+</view>

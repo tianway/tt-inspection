@@ -1,0 +1,103 @@
+<view class="container page-shell login-page">
+  <view class="login-brand">
+    <view class="login-brand-row">
+      <view class="brand-emblem">TT</view>
+      <view class="hero-title-block">
+        <view class="hero-headline">{{brandName}}</view>
+        <view class="hero-kicker">门店巡查与开店记录工作台</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="login-card card">
+    <view class="login-card-head">
+      <view>
+        <view class="section-title">登录系统</view>
+        <view class="section-desc">选择身份后，使用账号密码进入对应工作台。</view>
+      </view>
+    </view>
+
+    <view class="role-grid">
+      <view
+        wx:for="{{roles}}"
+        wx:key="value"
+        class="role-card {{item.selected ? 'role-card-active' : ''}}"
+        data-role="{{item.value}}"
+        bindtap="handleRoleTap"
+      >
+        <view class="role-row">
+          <view class="role-name">{{item.label}}</view>
+          <view wx:if="{{item.selected}}" class="status-pill">当前</view>
+        </view>
+        <view class="role-desc">{{item.desc}}</view>
+      </view>
+    </view>
+
+    <view class="mode-tabs">
+      <view class="mode-tab {{mode === 'login' ? 'mode-tab-active' : ''}}" data-mode="login" bindtap="handleModeTap">账号登录</view>
+      <view class="mode-tab {{mode === 'register' ? 'mode-tab-active' : ''}}" data-mode="register" bindtap="handleModeTap">注册账号</view>
+    </view>
+
+    <view wx:if="{{mode === 'login'}}" class="form-card">
+      <view class="form-header">
+        <view class="section-title">账号登录</view>
+        <view class="section-desc">当前系统：{{brandName}}</view>
+      </view>
+
+      <view class="field-block">
+        <view class="field-label">账号</view>
+        <input class="field-input" value="{{account}}" placeholder="请输入账号" bindinput="handleAccountInput" />
+      </view>
+
+      <view class="field-block">
+        <view class="field-label">密码</view>
+        <input class="field-input" password value="{{password}}" placeholder="请输入密码" bindinput="handlePasswordInput" />
+      </view>
+
+      <button class="primary-button submit-button" loading="{{loggingIn}}" disabled="{{loggingIn}}" bindtap="handleLogin">
+        {{loggingIn ? '登录中...' : '进入工作台'}}
+      </button>
+    </view>
+
+    <view wx:else class="form-card">
+      <view class="form-header">
+        <view class="section-title">员工注册</view>
+        <view class="section-desc">注册后默认开通普通员工账号。</view>
+      </view>
+
+      <view class="field-block">
+        <view class="field-label">姓名</view>
+        <input class="field-input" value="{{registerForm.name}}" placeholder="请输入姓名" data-field="name" bindinput="handleRegisterInput" />
+      </view>
+
+      <view class="field-block">
+        <view class="field-label">手机号</view>
+        <input class="field-input" value="{{registerForm.phone}}" type="number" placeholder="请输入手机号" data-field="phone" bindinput="handleRegisterInput" />
+      </view>
+
+      <view class="field-block">
+        <view class="field-label">负责区域</view>
+        <input class="field-input" value="{{registerForm.region}}" placeholder="例如：广州天河" data-field="region" bindinput="handleRegisterInput" />
+      </view>
+
+      <view class="field-block">
+        <view class="field-label">账号</view>
+        <input class="field-input" value="{{registerForm.account}}" placeholder="请设置登录账号" data-field="account" bindinput="handleRegisterInput" />
+      </view>
+
+      <view class="field-block">
+        <view class="field-label">密码</view>
+        <input class="field-input" password value="{{registerForm.password}}" placeholder="至少 6 位" data-field="password" bindinput="handleRegisterInput" />
+      </view>
+
+      <view class="field-block">
+        <view class="field-label">确认密码</view>
+        <input class="field-input" password value="{{registerForm.confirmPassword}}" placeholder="请再次输入密码" data-field="confirmPassword" bindinput="handleRegisterInput" />
+      </view>
+
+      <button class="primary-button submit-button" loading="{{registering}}" disabled="{{registering}}" bindtap="handleRegister">
+        {{registering ? '注册中...' : '注册普通员工账号'}}
+      </button>
+    </view>
+  </view>
+</view>

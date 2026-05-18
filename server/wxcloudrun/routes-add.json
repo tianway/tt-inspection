@@ -1,0 +1,23 @@
+﻿{
+  "domain": "cloudbase-d7ggzkclr1e1e935d-1424569295.ap-shanghai.app.tcloudbase.com",
+  "routes": [
+    {
+      "path": "/health",
+      "upstreamResourceType": "CBR",
+      "upstreamResourceName": "tt-admin-gateway",
+      "enable": true,
+      "enableAuth": false,
+      "enableSafeDomain": false,
+      "enablePathTransmission": true
+    },
+    {
+      "path": "/api/*",
+      "upstreamResourceType": "CBR",
+      "upstreamResourceName": "tt-admin-gateway",
+      "enable": true,
+      "enableAuth": false,
+      "enableSafeDomain": false,
+      "enablePathTransmission": true
+    }
+  ]
+}

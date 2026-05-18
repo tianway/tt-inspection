@@ -1,0 +1,98 @@
+<view class="container page-shell store-list-page">
+  <view class="summary-card card panel-glow">
+    <view class="summary-top">
+      <view>
+        <view class="page-title">门店</view>
+        <view class="page-subtitle">当前账号名下门店与巡店状态</view>
+      </view>
+    </view>
+
+    <view class="stats-grid">
+      <view wx:for="{{stats}}" wx:key="label" class="stat-item">
+        <view class="stat-value">{{item.value}}</view>
+        <view class="stat-label">{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="list-section card">
+    <view class="list-head">
+      <view>
+        <view class="section-title">待处理门店</view>
+        <view class="section-desc">{{resultText}}{{stats[2].value !== '0' ? ' · 有超期门店' : ''}}</view>
+      </view>
+    </view>
+
+    <input
+      class="field-input toolbar-input"
+      value="{{keyword}}"
+      placeholder="搜索门店名称、地址"
+      bindinput="handleKeywordInput"
+    />
+    <view class="toolbar-actions">
+      <button class="secondary-button toolbar-button" bindtap="handleOpenMap">地图</button>
+      <button class="primary-button toolbar-button" bindtap="handleCreateStore">新建门店</button>
+    </view>
+
+    <view wx:if="{{loading}}" class="loading-line">正在读取门店数据</view>
+
+    <view wx:if="{{filteredStores.length}}" class="store-list">
+      <view
+        wx:for="{{filteredStores}}"
+        wx:key="id"
+        class="store-row-item"
+        data-id="{{item.id}}"
+        bindtap="handleOpenDetail"
+      >
+        <view class="store-row">
+          <view class="store-main">
+            <view class="store-name">{{item.name}}</view>
+            <view class="store-micro">负责人 {{item.ownerName}} · 联系人 {{item.contactName}} · {{item.contactPhone}}</view>
+          </view>
+          <view class="status-pill {{item.patrolDays >= 7 ? 'status-pill-warn' : ''}}">{{item.statusText}}</view>
+        </view>
+        <view class="store-address">{{item.address}}</view>
+        <view class="store-footer">
+          <view>上次巡店 {{item.lastVisitAt}}</view>
+          <view class="patrol-days">已过 {{item.patrolDays}} 天</view>
+        </view>
+        <view class="store-actions">
+          <view class="store-link">查看详情</view>
+          <view class="store-primary-action" data-id="{{item.id}}" catchtap="handleOpenVisit">去巡店</view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{!filteredStores.length && !loading}}" class="empty-card">
+      <view class="section-title">没有匹配门店</view>
+      <view class="section-desc">可以换个关键词试试，或者直接新建门店。</view>
+    </view>
+  </view>
+
+  <view class="bottom-safe-space"></view>
+
+  <view class="page-bottom-dock">
+    <view class="page-bottom-bar">
+      <view class="bottom-tab" bindtap="handleGoHome">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/home.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">首页</view>
+      </view>
+      <view class="bottom-tab bottom-tab-active">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/store-list.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">门店</view>
+      </view>
+      <view class="bottom-tab bottom-tab-center" bindtap="handleOpenVisit">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/visit-record.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">巡店</view>
+      </view>
+      <view class="bottom-tab" bindtap="handleOpenMap">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/store-map.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">地图</view>
+      </view>
+      <view class="bottom-tab" bindtap="handleCreateStore">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/store-create.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">开店</view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,27 @@
+{
+  "appid": "wx7ca2e2e534db2c01",
+  "compileType": "miniprogram",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "cloudfunctions"
+      },
+      {
+        "type": "folder",
+        "value": "docs"
+      },
+      {
+        "type": "folder",
+        "value": "tools"
+      }
+    ]
+  },
+  "simulatorPluginLibVersion": {
+    "qywx_simulator_plugin": "2.27.3"
+  },
+  "setting": {
+    "minified": true
+  }
+}

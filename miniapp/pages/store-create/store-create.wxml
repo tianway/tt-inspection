@@ -1,0 +1,189 @@
+<view class="container page-shell create-page">
+  <view class="card hero-card panel-glow">
+    <view class="page-title">开店</view>
+    <view class="page-subtitle">
+      填写门店信息，保存现场位置和首照。
+    </view>
+  </view>
+
+  <view class="card form-card">
+    <view class="form-section form-section-first">
+      <view class="section-title">门店信息</view>
+      <view class="section-desc">同名门店按 {{rules.duplicateRadiusMeters}} 米范围提醒。</view>
+
+      <view class="field-block">
+        <view class="field-label">店铺名称</view>
+        <input
+          class="field-input"
+          value="{{form.name}}"
+          placeholder="请输入门店名称"
+          data-field="name"
+          bindinput="handleInput"
+        />
+        <view wx:if="{{form.name || duplicateChecking || duplicateStore}}" class="duplicate-inline {{duplicateStore ? 'duplicate-inline-warn' : ''}}">
+          {{duplicateStatusText}}
+        </view>
+      </view>
+
+      <view class="field-block">
+        <view class="field-label">联系人电话</view>
+        <input
+          class="field-input"
+          value="{{form.contactPhone}}"
+          placeholder="请输入手机号"
+          data-field="contactPhone"
+          bindinput="handleInput"
+        />
+      </view>
+    </view>
+
+    <view class="form-section">
+      <view class="section-title">现场定位</view>
+      <view class="section-desc">先获取当前位置，可拖动地图微调开店地点；门店地址需手动填写。</view>
+
+      <view class="location-card">
+        <view>
+          <view class="location-text">{{form.latitude && form.longitude ? '已在地图标记当前位置' : '未获取现场位置'}}</view>
+          <view class="location-meta">{{form.locationText}}</view>
+          <view wx:if="{{form.latitude && form.longitude}}" class="location-meta">
+            系统定位精度约 {{form.accuracy || 0}} 米
+          </view>
+        </view>
+        <button class="secondary-button small-button" bindtap="handleUseCurrentLocation">
+          {{form.latitude && form.longitude ? '重新定位' : '获取定位'}}
+        </button>
+      </view>
+
+      <view wx:if="{{form.latitude && form.longitude}}" class="location-map-card">
+        <map
+          id="storeLocationMap"
+          class="location-map"
+          latitude="{{form.latitude}}"
+          longitude="{{form.longitude}}"
+          scale="16"
+          markers="{{locationMarkers}}"
+          show-location
+          bindregionchange="handleLocationMapChange"
+        >
+          <cover-view class="location-center-pin">
+            <cover-view class="location-center-pin-label">开店现场</cover-view>
+            <cover-view class="location-center-pin-dot"></cover-view>
+            <cover-view class="location-center-pin-tip"></cover-view>
+          </cover-view>
+        </map>
+      </view>
+
+      <view class="field-block">
+        <view class="field-label">门店地址</view>
+        <input
+          class="field-input"
+          value="{{form.address}}"
+          placeholder="请手动填写街道、门牌等具体位置"
+          data-field="address"
+          bindinput="handleInput"
+        />
+      </view>
+    </view>
+
+    <view class="form-section">
+      <view class="section-row">
+        <view>
+          <view class="section-title">开店首照</view>
+          <view class="section-desc">至少上传 {{rules.minPhotoCount}} 张。</view>
+        </view>
+        <view class="progress-chip">{{uploadedPhotos.length}} / {{rules.minPhotoCount}}</view>
+      </view>
+      <view class="photo-grid">
+        <view
+          wx:for="{{photoSlotItems}}"
+          wx:key="label"
+          class="photo-slot {{item.uploaded ? 'photo-slot-uploaded' : ''}}"
+          data-label="{{item.label}}"
+          bindtap="handleAddPhoto"
+        >
+          <view class="photo-slot-title">{{item.label}}</view>
+          <view wx:if="{{item.uploaded}}" class="photo-slot-action">已上传 {{item.count}} 张</view>
+          <view wx:else class="photo-slot-action">拍照或从相册上传</view>
+        </view>
+      </view>
+      <view class="uploaded-list">
+        <view wx:for="{{uploadedPhotos}}" wx:key="index" class="uploaded-photo" data-index="{{index}}" catchtap="handlePreviewUploadedPhoto">
+          <image class="uploaded-photo-image" src="{{item.url || item.tempFilePath}}" mode="aspectFill" />
+          <view class="uploaded-photo-info">
+            <view class="uploaded-photo-label">{{item.label}}</view>
+            <view class="uploaded-photo-remove" data-index="{{index}}" catchtap="handleRemovePhoto">移除</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-section">
+      <view class="field-label optional-label">备注（选填）</view>
+      <textarea
+        class="remark-input remark-input-light"
+        value="{{form.remark}}"
+        placeholder="可选填现场补充说明"
+        data-field="remark"
+        bindinput="handleInput"
+      />
+    </view>
+  </view>
+
+  <view wx:if="{{duplicateStore}}" class="card duplicate-card">
+    <view class="section-title">发现疑似重复门店</view>
+    <view class="section-desc">
+      <text wx:if="{{duplicateCheckHasLocation}}">{{duplicateRadiusMeters}} 米范围内已有门店</text>
+      <text wx:else>已存在同名门店，获取定位后会按距离确认</text>
+      ：{{duplicateStore.name}}，负责人：{{duplicateStore.ownerName}}。
+    </view>
+  </view>
+
+  <view class="action-row card">
+    <button class="primary-button action-button" loading="{{submitting}}" disabled="{{submitting}}" bindtap="handleSubmit">
+      {{submitting ? '提交中...' : '提交保存'}}
+    </button>
+  </view>
+
+  <view class="bottom-safe-space"></view>
+
+  <view wx:if="{{previewVisible}}" class="photo-preview-layer" catchtap="handleClosePreview">
+    <view class="photo-preview-count">{{previewIndex + 1}} / {{previewUrls.length}}</view>
+    <swiper
+      class="photo-preview-swiper"
+      current="{{previewIndex}}"
+      circular
+      bindchange="handlePreviewChange"
+      catchtap="handlePreviewNoop"
+    >
+      <swiper-item wx:for="{{previewUrls}}" wx:key="*this" class="photo-preview-item">
+        <image class="photo-preview-image" src="{{item}}" mode="aspectFit" />
+      </swiper-item>
+    </swiper>
+    <view class="photo-preview-close" catchtap="handleClosePreview">关闭</view>
+  </view>
+
+  <view class="page-bottom-dock">
+    <view class="page-bottom-bar">
+      <view class="bottom-tab" bindtap="handleGoHome">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/home.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">首页</view>
+      </view>
+      <view class="bottom-tab" bindtap="handleOpenStoreList">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/store-list.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">门店</view>
+      </view>
+      <view class="bottom-tab bottom-tab-center" bindtap="handleOpenVisit">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/visit-record.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">巡店</view>
+      </view>
+      <view class="bottom-tab" bindtap="handleOpenMap">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/store-map.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">地图</view>
+      </view>
+      <view class="bottom-tab bottom-tab-active">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/store-create.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">开店</view>
+      </view>
+    </view>
+  </view>
+</view>

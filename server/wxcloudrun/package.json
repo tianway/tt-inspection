@@ -1,0 +1,9 @@
+{
+  "name": "binglang-wxcloudrun-gateway",
+  "version": "0.0.1",
+  "private": true,
+  "main": "local-gateway.js",
+  "scripts": {
+    "dev": "node local-gateway.js"
+  }
+}

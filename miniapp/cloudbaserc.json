@@ -1,0 +1,61 @@
+{
+  "version": "2.0",
+  "envId": "cloudbase-d7ggzkclr1e1e935d",
+  "functionRoot": "cloudfunctions",
+  "functions": [
+    {
+      "name": "adminHttpGateway",
+      "timeout": 15,
+      "runtime": "Nodejs16.13",
+      "handler": "index.main"
+    },
+    {
+      "name": "adminUserSave",
+      "timeout": 15,
+      "runtime": "Nodejs16.13",
+      "handler": "index.main"
+    },
+    {
+      "name": "miniLogin",
+      "timeout": 15,
+      "runtime": "Nodejs16.13",
+      "handler": "index.main"
+    },
+    {
+      "name": "miniRegister",
+      "timeout": 15,
+      "runtime": "Nodejs16.13",
+      "handler": "index.main"
+    },
+    {
+      "name": "storeList",
+      "timeout": 15,
+      "runtime": "Nodejs16.13",
+      "handler": "index.main"
+    },
+    {
+      "name": "mapStores",
+      "timeout": 15,
+      "runtime": "Nodejs16.13",
+      "handler": "index.main"
+    },
+    {
+      "name": "dashboardOverview",
+      "timeout": 15,
+      "runtime": "Nodejs16.13",
+      "handler": "index.main"
+    },
+    {
+      "name": "storeDetail",
+      "timeout": 15,
+      "runtime": "Nodejs16.13",
+      "handler": "index.main"
+    },
+    {
+      "name": "visitCreate",
+      "timeout": 15,
+      "runtime": "Nodejs16.13",
+      "handler": "index.main"
+    }
+  ]
+}

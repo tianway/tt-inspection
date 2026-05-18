@@ -1,0 +1,192 @@
+.login-page {
+  padding: 28rpx 30rpx 56rpx;
+}
+
+.login-page::before {
+  display: none;
+}
+
+.login-brand {
+  padding: 0 10rpx 22rpx;
+}
+
+.login-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.login-card {
+  padding: 42rpx 34rpx 34rpx;
+  background: rgba(255, 255, 255, 0.98);
+  border-color: rgba(69, 50, 30, 0.1);
+  box-shadow:
+    0 20rpx 44rpx rgba(42, 31, 20, 0.08),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.9);
+}
+
+.login-card::after {
+  height: 0;
+}
+
+.brand-emblem {
+  flex: 0 0 auto;
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 18rpx;
+  background: #2f2418;
+  color: #f7ead5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  font-weight: 800;
+  letter-spacing: 0;
+  box-shadow: 0 12rpx 24rpx rgba(47, 36, 24, 0.12);
+}
+
+.hero-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  min-width: 0;
+}
+
+.hero-kicker {
+  margin-top: 8rpx;
+  color: #6d5b49;
+  font-size: 24rpx;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.hero-headline {
+  font-size: 48rpx;
+  font-weight: 900;
+  letter-spacing: 0;
+  color: #1e1711;
+  line-height: 1.16;
+}
+
+.login-card-head {
+  margin-bottom: 26rpx;
+}
+
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12rpx;
+  margin-top: 0;
+  padding: 8rpx;
+  border-radius: 22rpx;
+  background: #f5efe4;
+  border: 1rpx solid rgba(108, 83, 49, 0.08);
+}
+
+.role-card {
+  min-height: 92rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 18rpx;
+  background: transparent;
+  border: 1rpx solid transparent;
+  box-shadow: none;
+}
+
+.role-card-active {
+  border-color: rgba(82, 59, 32, 0.12);
+  background: #ffffff;
+  box-shadow: 0 8rpx 18rpx rgba(54, 39, 20, 0.06);
+}
+
+.role-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.role-name {
+  font-size: 29rpx;
+  font-weight: 800;
+  color: #1f1812;
+}
+
+.role-desc {
+  margin-top: 10rpx;
+  color: #6f5c48;
+  line-height: 1.48;
+  font-size: 22rpx;
+}
+
+.role-card .status-pill {
+  min-height: 40rpx;
+  padding: 0 14rpx;
+  font-size: 20rpx;
+}
+
+.mode-tabs {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 28rpx;
+  padding: 8rpx;
+  border-radius: 22rpx;
+  background: #f5efe4;
+  border: 1rpx solid rgba(108, 83, 49, 0.08);
+}
+
+.mode-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72rpx;
+  padding: 0 16rpx;
+  border-radius: 18rpx;
+  color: #6f5c48;
+  font-size: 25rpx;
+  font-weight: 800;
+}
+
+.mode-tab-active {
+  background: #ffffff;
+  color: #1f1812;
+  box-shadow: 0 8rpx 18rpx rgba(54, 39, 20, 0.06);
+}
+
+.form-card {
+  margin-top: 32rpx;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.form-header {
+  margin-bottom: 8rpx;
+}
+
+.field-block + .field-block {
+  margin-top: 24rpx;
+}
+
+.login-page .field-input {
+  height: 92rpx;
+  border-radius: 18rpx;
+  background: #f8f4ed;
+  border-color: rgba(108, 83, 49, 0.09);
+}
+
+.submit-button {
+  margin-top: 34rpx;
+  width: 100%;
+  height: 92rpx;
+  min-height: 92rpx;
+  font-size: 30rpx;
+  border-radius: 18rpx;
+  box-shadow: 0 14rpx 26rpx rgba(63, 42, 17, 0.16);
+}
+
+.submit-button::after {
+  border: none;
+}

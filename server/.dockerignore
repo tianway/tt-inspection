@@ -1,0 +1,7 @@
+﻿node_modules
+npm-debug.log
+.DS_Store
+*.zip
+dist-cloudfunctions
+scripts
+cloudfunctions/**/node_modules

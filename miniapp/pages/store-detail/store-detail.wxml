@@ -1,0 +1,192 @@
+<view wx:if="{{loading}}" class="container page-shell detail-page">
+  <view class="card photo-card">
+    <view class="section-title">正在加载门店详情</view>
+    <view class="section-desc">正在读取门店详情和巡店记录。</view>
+  </view>
+</view>
+
+<view wx:elif="{{store}}" class="container page-shell detail-page">
+  <view class="card detail-hero panel-glow">
+    <view class="detail-top">
+      <view>
+        <view class="page-title">{{store.name}}</view>
+        <view class="page-subtitle">{{store.address}}</view>
+      </view>
+      <view class="status-pill {{store.patrolDays >= 7 ? 'status-pill-warn' : ''}}">{{store.statusText}}</view>
+    </view>
+
+    <view class="hero-chip-row">
+      <view class="hero-chip">负责人 {{store.ownerName}}</view>
+      <view class="hero-chip">最近巡店 {{store.lastVisitAt}}</view>
+      <view class="hero-chip">巡店 {{store.visitRecords.length}} 次</view>
+    </view>
+
+    <view class="detail-grid">
+      <view class="detail-item">
+        <view class="field-label">负责人</view>
+        <view class="detail-value">{{store.ownerName}}</view>
+      </view>
+      <view class="detail-item">
+        <view class="field-label">联系人</view>
+        <view class="detail-value">{{store.contactName}}</view>
+      </view>
+      <view class="detail-item">
+        <view class="field-label">联系电话</view>
+        <view class="detail-value">{{store.contactPhone}}</view>
+      </view>
+      <view class="detail-item">
+        <view class="field-label">开店时间</view>
+        <view class="detail-value">{{store.openedAt}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card action-hub-card">
+    <view class="action-hub-head">
+      <view>
+        <view class="section-title">门店状态</view>
+        <view class="section-desc">查看当前跟进情况，必要时补充巡店记录。</view>
+      </view>
+    </view>
+    <view class="action-hub-grid">
+      <view class="action-hub-item">
+        <view class="action-hub-label">门店状态</view>
+        <view class="action-hub-value">{{store.statusText}}</view>
+      </view>
+      <view class="action-hub-item">
+        <view class="action-hub-label">未巡店天数</view>
+        <view class="action-hub-value">{{store.patrolDays}} 天</view>
+      </view>
+      <view class="action-hub-item">
+        <view class="action-hub-label">最近巡店</view>
+        <view class="action-hub-value action-hub-value-small">{{store.lastVisitAt}}</view>
+      </view>
+      <view class="action-hub-item">
+        <view class="action-hub-label">巡店记录</view>
+        <view class="action-hub-value">{{store.visitRecords.length}} 条</view>
+      </view>
+      <view class="action-hub-item action-hub-item-wide">
+        <view class="action-hub-label">处理状态</view>
+        <view class="action-hub-text">{{store.patrolDays >= 7 ? '该门店已超出正常巡店周期，请补充巡店记录。' : '该门店处于正常跟进周期。'}}</view>
+      </view>
+    </view>
+    <view class="action-shortcuts">
+      <view class="action-shortcut" bindtap="handleGoHome">回首页</view>
+      <view class="action-shortcut" bindtap="handleOpenStoreList">看列表</view>
+      <view class="action-shortcut" bindtap="handleOpenMap">看地图</view>
+      <view class="action-shortcut action-shortcut-primary" bindtap="handleCreateVisit">去巡店</view>
+    </view>
+  </view>
+
+  <view class="card photo-card">
+    <view class="section-title">首次开店照片</view>
+    <view class="section-desc">{{store.firstPhotoDesc}}</view>
+    <view class="first-photo-list">
+      <view
+        wx:for="{{store.firstPhotos}}"
+        wx:key="id"
+        class="first-photo-item {{index === 0 ? 'first-photo-item-primary' : ''}}"
+        data-index="{{index}}"
+        catchtap="handlePreviewFirstPhoto"
+      >
+        <image class="first-photo-thumb" src="{{item.url || item.tempFilePath}}" mode="aspectFill" />
+        <view class="first-photo-copy">
+          <view class="first-photo-label">{{item.label}}</view>
+          <view class="first-photo-tip">点击查看大图</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card timeline-card">
+    <view class="timeline-header">
+      <view>
+        <view class="section-title">巡店记录</view>
+        <view class="section-desc">按时间倒序展示每次巡店的时间、备注和照片数量。</view>
+      </view>
+      <view class="timeline-actions">
+        <view class="timeline-note">共 {{store.visitRecords.length}} 条记录</view>
+        <button class="primary-button visit-button" bindtap="handleCreateVisit">去巡店</button>
+      </view>
+    </view>
+
+    <view class="timeline-list">
+      <view wx:for="{{store.visitRecords}}" wx:key="id" class="timeline-item">
+        <view class="timeline-dot"></view>
+        <view class="timeline-body">
+          <view class="timeline-time">{{item.visitAt}}</view>
+          <view class="timeline-remark">{{item.remark}}</view>
+          <view class="timeline-meta">巡店人 {{item.visitorName || store.ownerName}} · 照片 {{item.photoCount}} 张</view>
+          <view wx:if="{{item.latitude && item.longitude}}" class="timeline-meta">
+            现场位置 {{item.latitude}}, {{item.longitude}} · 精度约 {{item.accuracy || 0}} 米
+          </view>
+          <view wx:if="{{item.photos.length}}" class="timeline-photo-row">
+            <image
+              wx:for="{{item.photos}}"
+              wx:for-item="photo"
+              wx:for-index="photoIndex"
+              wx:key="id"
+              class="timeline-photo-thumb"
+              src="{{photo.url || photo.tempFilePath}}"
+              mode="aspectFill"
+              data-record-index="{{index}}"
+              data-photo-index="{{photoIndex}}"
+              catchtap="handlePreviewVisitPhoto"
+            />
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-safe-space"></view>
+
+  <view wx:if="{{previewVisible}}" class="photo-preview-layer" catchtap="handleClosePreview">
+    <view class="photo-preview-count">{{previewIndex + 1}} / {{previewUrls.length}}</view>
+    <swiper
+      class="photo-preview-swiper"
+      current="{{previewIndex}}"
+      circular
+      bindchange="handlePreviewChange"
+      catchtap="handlePreviewNoop"
+    >
+      <swiper-item wx:for="{{previewUrls}}" wx:key="*this" class="photo-preview-item">
+        <image class="photo-preview-image" src="{{item}}" mode="aspectFit" />
+      </swiper-item>
+    </swiper>
+    <view class="photo-preview-close" catchtap="handleClosePreview">关闭</view>
+  </view>
+
+  <view class="page-bottom-dock">
+    <view class="page-bottom-bar">
+      <view class="bottom-tab" bindtap="handleGoHome">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/home.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">首页</view>
+      </view>
+      <view class="bottom-tab bottom-tab-active" bindtap="handleOpenStoreList">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/store-list.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">门店</view>
+      </view>
+      <view class="bottom-tab bottom-tab-center" bindtap="handleCreateVisit">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/visit-record.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">巡店</view>
+      </view>
+      <view class="bottom-tab" bindtap="handleOpenMap">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/store-map.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">地图</view>
+      </view>
+      <view class="bottom-tab" bindtap="handleCreateStore">
+        <view class="bottom-tab-icon"><image class="bottom-tab-icon-image" src="/assets/icons/store-create.svg" mode="aspectFit" /></view>
+        <view class="bottom-tab-text">开店</view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view wx:else class="container page-shell detail-page">
+  <view class="card photo-card">
+    <view class="section-title">没有找到门店</view>
+    <view class="section-desc">未读取到门店信息，可重新加载。</view>
+    <button class="primary-button visit-button" bindtap="handleReload">重新加载</button>
+  </view>
+</view>

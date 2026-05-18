@@ -1,0 +1,29 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/index/index",
+    "pages/store-list/store-list",
+    "pages/store-create/store-create",
+    "pages/store-detail/store-detail",
+    "pages/visit-create/visit-create",
+    "pages/map/map"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "TT巡店",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#f7f4ea"
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于记录开店和巡店现场位置"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation"
+  ],
+  "style": "v2",
+  "componentFramework": "glass-easel",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}
